@@ -72,10 +72,37 @@ try:
 
     # by Name
     name_input_1 = driver.find_element(By.NAME, "email")  # ищет элемент по атрибуту name="name"
+    name_input_2 = driver.find_element(By.XPATH,"//*[text()='Registration']")  # ищет элемент, текст которого полностью равен "Registration"
+    name_input_3 = driver.find_element(By.XPATH,"//*[contains(text(), 'Registration')]")  # ищет элемент, текст которого содержит слово "Registration"
 
     # by text, only XPath
     login_button = driver.find_element(By.XPATH,"//*[text()='Login']")  # ищет любой элемент (HTML-тег), текст которого полностью равен "Login"
 
+    # parent — только непосредственный родитель
+    div_4 = driver.find_element(By.XPATH, "//h1/..")  # ищет родителя элемента <h1>
+    div_5 = driver.find_element(By.XPATH, "//h1/parent::div")  # ищет родителя <h1>, только если родитель — тег <div>
+    div_6 = driver.find_element(By.XPATH, "//h1/parent::*")  # ищет родителя <h1> независимо от его тега
+    # Кратко:
+    # -..→ перейти к родителю
+    # - parent::div → найти родителя, если это div
+    # - parent:: * → найти любого родителя
+
+    # ancestor — любой предок выше по HTML-дереву: любой элемент выше по HTML-дереву, не только непосредственный родитель
+    div_9 = driver.find_element(By.XPATH, "//h1/ancestor::*")  # ищет любого предка элемента <h1>
+    div_10 = driver.find_element(By.XPATH, "//h1/ancestor::body")  # ищет предка <body>
+    div_8 = driver.find_element(By.XPATH, "//h1/ancestor::div[@id='root']")  # ищет предка <div> с id="root"
+    # Важно: ancestor::*может найти несколько предков.Если используешь find_element(), Selenium вернёт только первый найденный.
+    # ancestor-or-self — ищет сам элемент и всех его предков
+    div_7 = driver.find_element(By.XPATH, "//h1/ancestor-or-self::*")  # находит <h1> и элементы выше по HTML-дереву
+
+    ancestors = driver.find_elements(By.XPATH,"//h1/ancestor::*")  # находит всех предков элемента <h1> и возвращает список
+    for ancestor in ancestors:  # по очереди перебирает каждого предка
+        print(ancestor.tag_name)  # выводит имя HTML-тега предка: div, body, html и т.д.
+    # ancestor.tag_name — показывает тип HTML-тега: div, body, html
+    ancestors = driver.find_elements(By.XPATH, "//h1/ancestor::*")  # снова находит всех предков элемента <h1>
+    for ancestor in ancestors:  # по очереди перебирает каждого предка
+        print(ancestor.text)  # выводит текст, который находится внутри каждого предка
+    # ancestor.text — показывает текст внутри найденного элемента
 
 
     #icarro
@@ -102,3 +129,27 @@ finally:
 # find_elements → список элементов
 # CLASS_NAME    → по class
 # ID            → по id
+
+# //*[@id='root' and @class='container']   # ищет любой элемент, у которого одновременно id="root" и class="container"
+# //*                     → любой HTML-тег
+# [@id='root']            → id должен быть "root"
+# and                     → и одновременно
+# [@class='container']    → class должен быть "container"
+
+# //div/div/form/input
+# ищет <input> по структуре вложенности:
+# div
+# └── div
+#     └── form
+#         └── input
+# То есть:
+# - первый //div — найти div в любом месте страницы;
+# - /div — внутри него должен быть дочерний div;
+# - /form — внутри него дочерний form;
+# - /input — внутри формы дочерний input.
+# Важно: один / означает прямой дочерний элемент, а // — поиск на любом уровне вложенности.
+
+# //h1/following-sibling::*   # ищет все соседние элементы после <h1>, у которых тот же родитель
+# //a[@href='/login']/preceding-sibling::*      # ищет все соседние элементы перед ссылкой <a href="/login"> с тем же родителем
+# //a[@href='/login']/preceding-sibling::a[2]   # ищет второй предыдущий соседний тег <a> перед ссылкой <a href="/login">
+# preceding-sibling — предыдущие соседи на том же уровне HTML-дерева
